@@ -379,7 +379,28 @@ document.addEventListener('input', e => {
   if (e.target.id === 'salq') { ui.salQ = e.target.value.trim(); redraw(true); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'sort') { ui.sort = e.target.value; redraw(true); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (!$('#pop').hidden) {
+    if (e.key === 'Escape') return popClose();
+    if (e.key === 'Tab') { const f = [...$('#pop').querySelectorAll('button,a')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+    return;
+  }
+  if (e.key === 'Escape') closeSheet();
+});
+
+/* ---------- ROOKIE B 안내: 바깥에서 처음 온 사람에게 한 번만 ---------- */
+const POP = 'stove.pop';
+let popBack = null;
+function popOpen() {
+  if (!$('#sheet').hidden || document.hidden) return setTimeout(popOpen, 1500);   // 다른 시트 위에 겹쳐 띄우지 않음
+  try { if (localStorage.getItem(POP)) return; localStorage.setItem(POP, String(Date.now())); } catch (e) { return; }   // 저장이 막혔으면 안 띄움
+  popBack = document.activeElement;
+  $('#pop').hidden = false; $('#pop .pop-card').focus();   // 카드에 포커스(닫기 버튼에 테두리가 먼저 뜨지 않게)
+}
+function popClose() { $('#pop').hidden = true; if (popBack && popBack.focus) popBack.focus(); }
+document.addEventListener('click', e => { if (e.target.closest('[data-popclose],[data-popgo]') && !$('#pop').hidden) popClose(); });
+const fromRB = /[?&]src=rookieb(&|$)/.test(location.search) || /^https?:\/\/([^/]+\.)?rookieb\.com(\/|$)/i.test(document.referrer);
+try { if (!fromRB && !localStorage.getItem(POP)) setTimeout(popOpen, 3500); } catch (e) {}
 addEventListener('hashchange', () => {
   if (readShare()) return redraw();
   const t = location.hash.slice(1);
