@@ -1,5 +1,7 @@
 (() => {
 'use strict';
+// news.js 는 이 파일과 같은 폴더에서 다시 읽는다(rookieb.com/stove/ 에서 열려도 github.io 의 news.js)
+const HERE = ((document.currentScript && document.currentScript.src) || location.href).replace(/[^/]*$/, '');
 const D = window.STOVE;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -324,7 +326,7 @@ function drawNews() {
 }
 function reloadNews() {
   const s = document.createElement('script');
-  s.src = 'news.js?t=' + Date.now();
+  s.src = HERE + 'news.js?t=' + Date.now();
   s.onload = () => { if (S.tab === 'news') drawNews(); s.remove(); };
   document.body.appendChild(s);
 }
@@ -388,4 +390,6 @@ if (!readShare()) { const t = location.hash.slice(1); if (['protect', 'fa', 'mon
 if (S.team && !TEAM[S.team]) S.team = null;
 redraw();
 setInterval(reloadNews, 10 * 60 * 1000);
+// rookieb.com/stove/ 에서 열렸으면 ROOKIE B 로 가는 링크는 같은 창으로
+if (location.hostname === 'rookieb.com') document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="' + RB + '"]'); if (a) a.removeAttribute('target'); }, true);
 })();
