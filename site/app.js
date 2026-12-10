@@ -262,14 +262,17 @@ function gradeCards() {
 /* ---------- 3. 구단 재정 ---------- */
 function drawMoney() {
   const years = [...new Set(D.capRows.map(r => r[0]))].sort((a, b) => b - a);
-  const y = ui.year && years.includes(ui.year) ? ui.year : years[0];
-  const rows = D.capRows.filter(r => r[0] === y).sort((a, b) => b[2] - a[2]);
+  const est = ui.year === 2026; // 2026 칸: 공식 합계가 없어 연봉만 더한 값
+  const y = est ? 2026 : ui.year && years.includes(ui.year) ? ui.year : years[0];
+  const CAP26 = 1439723;
+  const rows = est ? D.teams.map(t => [2026, t.s, teamPlayers(t.c).filter(p => p.s != null && p.st !== 'for' && p.j !== 2026).map(p => p.s).sort((a, b) => b - a).slice(0, 40).reduce((a, v) => a + v, 0), CAP26]).sort((a, b) => b[2] - a[2])
+    : D.capRows.filter(r => r[0] === y).sort((a, b) => b[2] - a[2]);
   const cap = rows[0]?.[3] || 0, max = Math.max(cap, ...rows.map(r => r[2])) * 1.04;
   const bars = rows.map(r => {
     const c = D.teams.find(t => t.s === r[1]), over = r[2] > cap, d = Math.abs(cap - r[2]);
     return `<button class="bar${c && c.c === S.team ? ' me' : ''}" data-team="${c ? c.c : ''}"><span class="t">${r[1]}</span>
-      <span class="track"><span class="cap" style="left:${cap / max * 100}%"></span><span class="fillb" style="width:${Math.min(r[2], cap) / max * 100}%"></span>${over ? `<span class="over" style="left:${cap / max * 100}%;width:${(r[2] - cap) / max * 100}%"></span>` : ''}</span>
-      <span class="v num${over ? ' o' : ''}">${over ? '초과' : '여유'} ${won(d)}</span></button>`;
+      <span class="track"><span class="cap" style="left:${cap / max * 100}%"></span><span class="fillb" style="width:${Math.min(r[2], cap) / max * 100}%"></span>${over && !est ? `<span class="over" style="left:${cap / max * 100}%;width:${(r[2] - cap) / max * 100}%"></span>` : ''}</span>
+      <span class="v num${over && !est ? ' o' : ''}">${est ? won(r[2]) : (over ? '초과' : '여유') + ' ' + won(d)}</span></button>`;
   }).join('');
   let teamHTML = '';
   if (S.team) {
@@ -287,11 +290,12 @@ function drawMoney() {
       ${foreignHTML()}</section>`;
   } else teamHTML = `<p class="note" style="margin-top:18px">구단을 고르면 선수별 올해 연봉이 나옵니다.</p>`;
   $('#main').innerHTML = `
-  <div class="phead"><div><p class="eye">Salary Cap</p><h1>샐러리캡 ${y}</h1><p class="lead">KBO가 발표한 구단별 상위 40명 보수 합계입니다.</p></div>
-    <div class="seg">${years.map(v => `<button data-year="${v}" class="${v === y ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+  <div class="phead"><div><p class="eye">Salary Cap</p><h1>${est ? '2026 연봉 상위 40명 합' : '샐러리캡 ' + y}</h1><p class="lead">${est ? 'KBO 공식 연봉만 더한 값입니다. 계약금과 옵션은 빠져 있어 실제 샐러리캡 합계보다 작습니다.' : 'KBO가 발표한 구단별 상위 40명 보수 합계입니다.'}</p></div>
+    <div class="seg">${[2026, ...years].map(v => `<button data-year="${v}" class="${v === y ? 'on' : ''}">${v}</button>`).join('')}</div></div>
   <div class="bars">${bars}</div>
-  <p class="caplabel num">점선이 상한 ${won(cap)}원입니다.</p>
-  ${D.capNote ? `<p class="note">${esc(D.capNote)}</p>` : ''}
+  <p class="caplabel num">${est ? `점선은 2026 상한 ${won(cap)}원입니다. 이 막대는 계약금·옵션이 빠진 값이라 상한과 바로 비교할 수 없습니다.` : `점선이 상한 ${won(cap)}원입니다.`}</p>
+  ${est ? '<p class="note">KBO가 2026년 공식 합계를 발표하면 이 칸을 공식 값으로 바꿉니다. 외국인 선수와 2026년 신인은 제외했습니다.</p>' : ''}
+  ${D.capNote && !est ? `<p class="note">${esc(D.capNote)}</p>` : ''}
   ${teamHTML}`;
 }
 function foreignHTML() {
