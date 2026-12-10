@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스토브리그 보드 · KBO 보호선수 명단과 FA·연봉</title>
+<meta name="description" content="구단별 보호선수 20인·25인 명단을 짜고 남은 FA, 등급별 보상, 샐러리캡, 선수 연봉을 함께 봅니다. KBO 공식 자료 기준.">
+<meta name="theme-color" content="#0d0d0c">
+<meta property="og:title" content="스토브리그 보드">
+<meta property="og:description" content="보호선수 명단을 짜고 FA와 연봉을 함께 봅니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://effortball-cloud.github.io/kbo-stove/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono/index.css">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 1.6-2M4 12l1 1 1.6-2M4 18l1 1 1.6-2"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></symbol>
+    <symbol id="i-won" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/><path d="M19 8v11"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="14" height="14" rx="1.5"/><path d="M17.5 9H20v8.5a1.5 1.5 0 01-3 0M7 9h7M7 12.5h7M7 16h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#protect" data-tab="protect">스토브리그 보드</a>
+  <nav class="tabs" id="tabs" aria-label="화면">
+    <a href="#protect" data-tab="protect"><svg><use href="#i-list"/></svg><span>보호명단</span></a>
+    <a href="#fa" data-tab="fa"><svg><use href="#i-pen"/></svg><span>FA 시장</span></a>
+    <a href="#money" data-tab="money"><svg><use href="#i-won"/></svg><span>구단 재정</span></a>
+    <a href="#news" data-tab="news"><svg><use href="#i-news"/></svg><span>뉴스</span></a>
+  </nav>
+</header>
+
+<div class="teams" id="teams" role="tablist" aria-label="구단"></div>
+
+<main id="main"></main>
+
+<footer class="foot">
+  <a class="rb" href="https://rookieb.com/?src=stove" target="_blank" rel="noopener">
+    <img src="rookieb.png" alt="" width="36" height="36">
+    <span><b>ROOKIE B</b>가 만들었습니다. 야구와 농구 게임을 무료로 할 수 있습니다.</span>
+  </a>
+  <p id="footnote"></p>
+</footer>
+
+<div class="dock" id="dock" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-body" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="news.js"></script>
+<script src="app.js?v=6"></script>
+</body>
+</html>
