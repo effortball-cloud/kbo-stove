@@ -176,37 +176,74 @@ async function shareImage(kind) {
   await document.fonts.ready;
   const story = kind === 'story', W = 1080, H = story ? 1920 : 1080, t = TEAM[S.team];
   const ps = list().map(id => BYID[id]).filter(Boolean).sort((a, b) => POS.indexOf(a.p) - POS.indexOf(b.p));
+  const ids = new Set(ps.map(p => p.id)), rest = cand(S.team).filter(p => !ids.has(p.id)).sort((a, b) => (b.s || 0) - (a.s || 0));
+  const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'rookieb.png'; });
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const F = (w, s) => `${w} ${s}px "Wanted Sans Variable","Malgun Gothic",sans-serif`, M = (w, s) => `${w} ${s}px "Geist Mono Variable",Consolas,monospace`;
   x.fillStyle = '#0d0d0c'; x.fillRect(0, 0, W, H);
   // 종이 라인업 카드 한 장
-  const cx = story ? 60 : 36, cy = story ? 250 : 36, cw = W - cx * 2, ch = story ? 1400 : H - 72, pad = 56;
+  const cx = story ? 60 : 36, cy = story ? 150 : 36, cw = W - cx * 2, ch = story ? 1620 : H - 72, pad = story ? 56 : 48, L = cx + pad, R = cx + cw - pad;
   x.fillStyle = '#eee9de'; x.fillRect(cx, cy, cw, ch);
   x.fillStyle = t.col; x.fillRect(cx, cy, cw, 20);
   x.textBaseline = 'alphabetic';
-  x.fillStyle = '#6d675b'; x.font = F(500, 28); x.fillText(`팬이 고른 ${S.mode === 20 ? 'A등급' : 'B등급'} FA 보상 보호명단`, cx + pad, cy + 92);
-  x.fillStyle = '#16150f'; x.font = F(720, story ? 84 : 72); x.fillText(t.name, cx + pad, cy + (story ? 190 : 176));
-  x.textAlign = 'right'; x.font = M(500, story ? 84 : 72); x.fillText(`${ps.length}`, cx + cw - pad - 74, cy + (story ? 190 : 176));
-  x.fillStyle = '#6d675b'; x.font = M(400, 30); x.fillText(`/${S.mode}`, cx + cw - pad, cy + (story ? 190 : 176)); x.textAlign = 'left';
+  x.fillStyle = '#6d675b'; x.font = F(500, 28); x.fillText(`팬이 고른 ${S.mode === 20 ? 'A등급' : 'B등급'} FA 보상 보호명단`, L, cy + 92);
+  // 오른쪽 위 표시: 로고 + rookieb.com
+  x.textAlign = 'right'; x.fillStyle = '#16150f'; x.font = F(700, 28); x.fillText('rookieb.com', R, cy + 92);
+  if (logo) x.drawImage(logo, R - x.measureText('rookieb.com').width - 52, cy + 60, 40, 40);
+  const hy = cy + (story ? 190 : 170);
+  x.font = M(500, story ? 84 : 68); x.fillText(`${ps.length}`, R - 74, hy);
+  x.fillStyle = '#6d675b'; x.font = M(400, 30); x.fillText(`/${S.mode}`, R, hy); x.textAlign = 'left';
+  x.fillStyle = '#16150f'; x.font = F(720, story ? 84 : 68); x.fillText(t.name, L, hy);
   // 실밥
-  const sy = cy + (story ? 236 : 214);
+  const sy = hy + (story ? 46 : 36);
   x.strokeStyle = '#d5432f'; x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round';
-  for (let px = cx + pad; px < cx + cw - pad - 10; px += 22) { x.beginPath(); x.moveTo(px, sy - 8); x.lineTo(px + 8, sy); x.lineTo(px, sy + 8); x.stroke(); }
-  const rows = Math.ceil(S.mode / 2), y0 = sy + (story ? 50 : 34), foot = story ? 96 : 70;
-  const rh = Math.min(story ? 96 : 62, (cy + ch - foot - y0) / rows), gap = 44, colW = (cw - pad * 2 - gap) / 2, fs = Math.min(42, rh * .52);
+  for (let px = L; px < R - 10; px += 22) { x.beginPath(); x.moveTo(px, sy - 8); x.lineTo(px + 8, sy); x.lineTo(px, sy + 8); x.stroke(); }
+  // 아래쪽: 연봉 합 · 명단 밖 선수 · 바닥 글
+  const lh = story ? 40 : 30, nfs = story ? 27 : 22, maxL = story ? 4 : 2, hasRest = rest.length > 0;
+  const tail = (story ? 78 : 56) + (hasRest ? (story ? 62 : 46) + maxL * lh : 0) + (story ? 60 : 44) + (story ? 70 : 50);
+  const rows = Math.ceil(S.mode / 2), y0 = sy + (story ? 40 : 24);
+  const rh = Math.min(story ? 96 : 62, (cy + ch - tail - y0) / rows), gap = 44, colW = (cw - pad * 2 - gap) / 2, fs = Math.min(40, rh * .52);
   for (let i = 0; i < S.mode; i++) {
-    const px = cx + pad + (i >= rows ? colW + gap : 0), py = y0 + (i % rows) * rh, base = py + rh * .66, p = ps[i];
+    const px = L + (i >= rows ? colW + gap : 0), py = y0 + (i % rows) * rh, base = py + rh * .66, p = ps[i];
     x.strokeStyle = 'rgba(22,21,15,.16)'; x.lineWidth = 1.5; x.setLineDash(p ? [] : [6, 6]);
     x.beginPath(); x.moveTo(px, py + rh - 1); x.lineTo(px + colW, py + rh - 1); x.stroke(); x.setLineDash([]);
-    x.fillStyle = '#6d675b'; x.font = M(400, 20); x.fillText(String(i + 1).padStart(2, '0'), px, base);
     if (!p) continue;
-    x.fillStyle = t.col; x.font = M(600, fs * .78); x.fillText(p.no || '–', px + 44, base);
-    x.fillStyle = '#16150f'; x.font = F(700, fs); x.fillText(p.n, px + 118, base, colW - 190);
-    x.fillStyle = '#6d675b'; x.font = F(500, fs * .56); x.textAlign = 'right'; x.fillText(p.p, px + colW, base); x.textAlign = 'left';
+    x.fillStyle = t.col; x.font = M(600, fs * .78); x.textAlign = 'right'; x.fillText(p.no || '–', px + fs * 1.15, base); x.textAlign = 'left';
+    x.fillStyle = '#16150f'; x.font = F(700, fs); x.fillText(p.n, px + fs * 1.6, base);
+    const nw = x.measureText(p.n).width;
+    x.fillStyle = '#6d675b'; x.font = F(500, fs * .5); x.fillText(p.p.replace('수', ''), px + fs * 1.6 + nw + 10, base);
+    x.fillStyle = '#16150f'; x.font = F(600, fs * .62); x.textAlign = 'right'; x.fillText(p.s != null ? won(p.s) : '–', px + colW, base); x.textAlign = 'left';
   }
-  x.fillStyle = '#6d675b'; x.font = F(500, 24);
-  x.fillText(`스토브리그 보드 · KBO 공식 명단 ${D.asof} 기준`, cx + pad, cy + ch - (story ? 44 : 30));
+  let y = y0 + rows * rh + (story ? 54 : 38);
+  x.fillStyle = '#6d675b'; x.font = F(500, nfs); x.fillText('보호선수 올해 연봉 합', L, y);
+  x.fillStyle = '#16150f'; x.font = F(700, nfs + 3); x.textAlign = 'right'; x.fillText(won(ps.reduce((a, p) => a + (p.s || 0), 0)) + '원', R, y); x.textAlign = 'left';
+  if (hasRest) {
+    y += story ? 62 : 46;
+    x.fillStyle = '#d5432f'; x.font = F(700, nfs); x.fillText(`명단 밖 ${rest.length}명`, L, y);
+    x.fillStyle = '#6d675b'; x.font = F(500, nfs - 4); x.textAlign = 'right'; x.fillText('올해 연봉 높은 순', R, y); x.textAlign = 'left';
+    x.fillStyle = '#16150f'; x.font = F(500, nfs);
+    const maxW = R - L, lines = ['']; let used = 0;
+    for (const p of rest) {
+      const cur = lines[lines.length - 1], next = cur ? cur + ', ' + p.n : p.n;
+      if (x.measureText(next).width <= maxW) lines[lines.length - 1] = next;
+      else if (lines.length < maxL) lines.push(p.n);
+      else break;
+      used++;
+    }
+    if (used < rest.length) {      // 다 못 적으면 마지막 줄 끝을 "외 n명"으로
+      let names = lines[lines.length - 1].split(', ');
+      while (names.length > 1 && x.measureText(`${names.join(', ')} 외 ${rest.length - used}명`).width > maxW) { names.pop(); used--; }
+      lines[lines.length - 1] = `${names.join(', ')} 외 ${rest.length - used}명`;
+    }
+    lines.forEach(s => { y += lh; x.fillText(s, L, y); });
+  }
+  const out = teamPlayers(S.team), cnt = k => out.filter(p => p.st === k).length;
+  const auto = [['올해 FA', 'fa'], ['군보류', 'mil'], ['외국인', 'for'], ['육성선수', 'dev']].map(([n, k]) => [n, cnt(k)]).filter(v => v[1]).map(v => v.join(' ')).join(' · ');
+  x.fillStyle = '#6d675b'; x.font = F(500, nfs - 3);
+  if (auto) x.fillText('고르지 않아도 되는 선수 · ' + auto, L, cy + ch - (story ? 92 : 68), R - L);
+  x.font = F(500, story ? 24 : 20);
+  x.fillText(`스토브리그 보드 · KBO 공식 명단 ${D.asof} 기준`, L, cy + ch - (story ? 44 : 30));
   return c.toDataURL('image/png');
 }
 async function openShare(kind = 'story') {
