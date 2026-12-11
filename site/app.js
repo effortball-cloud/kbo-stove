@@ -9,7 +9,8 @@ const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const TEAM = Object.fromEntries(D.teams.map(t => [t.c, t]));
 const BYID = Object.fromEntries(D.players.map(p => [p.id, p]));
 const POS = ['투수', '포수', '내야수', '외야수'];
-const OUT_LABEL = { for: '외국인 선수', fa: '올해 FA 승인 선수', dev: '육성선수' };
+const OUT_LABEL = { for: '외국인 선수', fa: '올해 FA 승인 선수', dev: '육성선수', mil: '군보류 선수(2026년 12월 상무 입대)' };
+const OKID = id => BYID[id] && (BYID[id].st === 'reg' || BYID[id].st === 'chk');
 // KBO 야구규약 FA 보상 (등급 → 보호 인원, 선수 보상 때 연봉 배수, 금전만일 때 배수)
 const COMP = { A: { keep: 20, withP: 2, cash: 3 }, B: { keep: 25, withP: 1, cash: 2 }, C: { keep: 0, withP: 0, cash: 1.5 } };
 const RB = 'https://rookieb.com';
@@ -18,6 +19,8 @@ const RB = 'https://rookieb.com';
 const KEY = 'stove.v1';
 let S = { team: null, mode: 20, lists: {}, tab: 'protect' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+// 저장해 둔 명단에서 그 뒤 명단 밖이 된 선수(입대 등)는 뺀다
+for (const t in S.lists) for (const m in S.lists[t]) S.lists[t][m] = (S.lists[t][m] || []).filter(OKID);
 let ui = { q: '', pos: '전체', sort: 'sal', openOut: false, faSeg: 'left', faOpen: null, year: null, salQ: '', salAll: false, who: '전체', undo: [] };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const list = (t = S.team, m = S.mode) => ((S.lists[t] ||= {})[m] ||= []);
@@ -162,7 +165,7 @@ function shareURL() {
 function readShare() {
   const m = location.hash.match(/^#p=([A-Z]{2})\.(20|25)\.([\d-]+)$/);
   if (!m || !TEAM[m[1]]) return false;
-  const ids = m[3].split('-').filter(id => BYID[id] && BYID[id].t === m[1]).slice(0, +m[2]);
+  const ids = m[3].split('-').filter(id => OKID(id) && BYID[id].t === m[1]).slice(0, +m[2]);
   S.team = m[1]; S.mode = +m[2]; S.tab = 'protect';
   const cur = list();
   if (cur.join() !== ids.join()) { if (cur.length) ui.undo = []; S.lists[S.team][S.mode] = ids; }
