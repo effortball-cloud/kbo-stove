@@ -9,7 +9,7 @@ const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const TEAM = Object.fromEntries(D.teams.map(t => [t.c, t]));
 const BYID = Object.fromEntries(D.players.map(p => [p.id, p]));
 const POS = ['투수', '포수', '내야수', '외야수'];
-const OUT_LABEL = { for: '외국인 선수', fa: '올해 FA 승인 선수', dev: '육성선수', mil: '군보류 선수(2026년 12월 상무 입대)' };
+const OUT_LABEL = { for: '외국인 선수', fa: '올해 FA 승인 선수', dev: '육성선수', mil: '군보류 선수(군 복무 중)' };
 const OKID = id => BYID[id] && (BYID[id].st === 'reg' || BYID[id].st === 'chk');
 // KBO 야구규약 FA 보상 (등급 → 보호 인원, 선수 보상 때 연봉 배수, 금전만일 때 배수)
 const COMP = { A: { keep: 20, withP: 2, cash: 3 }, B: { keep: 25, withP: 1, cash: 2 }, C: { keep: 0, withP: 0, cash: 1.5 } };
@@ -67,7 +67,7 @@ function drawTeams() {
 function rowHTML(p, on, full) {
   return `<button class="row${on ? ' on' : ''}${full ? ' full' : ''}" data-pick="${p.id}" aria-pressed="${on}">
     <span class="ck">${ic('check')}</span><span class="no num">${esc(p.no)}</span>
-    <span><span class="nm">${esc(p.n)}${p.st === 'chk' ? '<em>군보류 여부 확인 필요</em>' : ''}</span><span class="meta" style="display:block">${meta(p)}</span>${p.l ? `<span class="meta st" style="display:block">${esc(p.l)}</span>` : ''}</span>
+    <span><span class="nm">${esc(p.n)}${p.st === 'chk' ? '<em>소속 확인 필요</em>' : ''}</span><span class="meta" style="display:block">${meta(p)}</span>${p.l ? `<span class="meta st" style="display:block">${esc(p.l)}</span>` : ''}</span>
     <span class="sal num">${salTxt(p)}</span></button>`;
 }
 function lockerHTML(inSheet) {
